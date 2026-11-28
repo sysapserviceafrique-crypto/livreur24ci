@@ -8,6 +8,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LIVREUR 24/24">
 <style>
 :root{--g:#0B6B3A;--d:#062F1B;--o:#F38218;--bg:#F5F7F6;--line:#E3E8E5;--m:#5D6A62;--t:#14201A}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -65,7 +66,58 @@ var URL_="https://uaayndkcayllfpytxgmh.supabase.co",KEY="sb_publishable_eE1vmX2j
 var sb=supabase.createClient(URL_,KEY);
 var DEF_LOGO="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230F8A4B%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23062F1B%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22170%22%20fill%3D%22none%22%20stroke%3D%22%23F38218%22%20stroke-width%3D%2230%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%22880%20188%22%20transform%3D%22rotate%28-70%20256%20256%29%22%2F%3E%3Ctext%20x%3D%22256%22%20y%3D%22308%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%22170%22%20fill%3D%22%23fff%22%3E24%3C%2Ftext%3E%3C%2Fsvg%3E";
 var AVERT="IMPORTANT : Avant de vous déplacer, veuillez appeler directement le contact indiqué pour vérifier si le colis est toujours disponible. Les offres peuvent être récupérées rapidement. Premier arrivé, premier servi.",AVERT_C="⚠ Appelle avant de te déplacer. Premier arrivé, premier servi.";
-var NL="",DIP=null,PUSHN=0,REV=0;
+var FS='width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;font-size:14px;margin-top:8px;color:var(--t)';
+var DF=[];
+async function loadDiff(){try{var r=await sb.from("diffusions").select("*").gt("cree_le",new Date(Date.now()-864e5).toISOString()).order("cree_le",{ascending:false}).limit(3);DF=r.data||[]}catch(e){}}
+function diffBanner(){var h="";DF.forEach(function(x){var k="df_"+x.id,ok=false;try{ok=!!localStorage.getItem(k)}catch(e){}if(ok)return;if(x.cible==="actifs"&&!isAdmin()&&days()<=0)return;h+='<div class="box ann"><p>📣 '+esc(x.texte)+'</p><button class="mini" style="margin-top:8px" data-k="'+k+'" onclick="try{localStorage.setItem(this.dataset.k,1)}catch(e){}render()">OK, compris</button></div>'});return h}
+function notifBanner(){
+  if(!me||isAdmin()||PUSHN>0)return "";
+  var sup=("serviceWorker" in navigator)&&("PushManager" in window)&&("Notification" in window);
+  return '<div class="box warn"><h3 style="color:#8A4B00">🔔 Active les notifications</h3><p>Sans elles, tu ne reçois pas les offres quand l’appli est fermée.</p>'+(sup?'<button class="wide org" onclick="activerPush()">Activer maintenant</button>':'<p><b>Sur iPhone :</b> ajoute d’abord l’appli à l’écran d’accueil (Safari, Partager, Sur l’écran d’accueil), puis rouvre-la depuis son icône.</p>')+'</div>'}
+async function envoyerDiff(){
+  var t=$("dtxt").value.trim();if(!t){alert("Écris ton message.");return}
+  var c=$("dcible").value;
+  if(!confirm("Envoyer ce message "+(c==="tous"?"à tous les membres":"aux abonnés actifs")+" ?"))return;
+  var f=await sb.functions.invoke("clever-handler",{body:{diffusion:{texte:t,cible:c}}});
+  if(f.error){var m=f.error.message;try{var j=await f.error.context.json();m=j.error||m}catch(x){}toast("Message non envoyé : "+m,9000);return}
+  $("dtxt").value="";var d=f.data||{};toast("📣 Envoyé · "+(d.envoyes||0)+" appareil(s) sur "+(d.cibles||0),7000)
+}
+var NL="",DIP=null,PUSHN=0,REV=0,STJ=[],MB=[],MBF="tous",MBN=20,VIPMIN=4;
+function jr(x){return x.abonnement_fin?Math.ceil((new Date(x.abonnement_fin)-Date.now())/864e5):0}
+function mbCard(x){
+  var d=jr(x),tel=esc(x.telephone||""),da='data-id="'+x.id+'" data-n="'+esc(x.nom||"")+'"';
+  var st=d>0?'<span class="badge">Actif · '+d+' j</span>':(x.n?'<span class="badge p">Expiré</span>':'<span class="badge v">Pas encore payé</span>');
+  return '<div class="card"><div class="top"><b style="color:var(--t);font-size:15px">'+esc(x.nom||"Sans nom")+(x.n>=VIPMIN?" 🏆":"")+'</b>'+st+'</div><div class="lc" style="margin-top:6px">Inscrit le '+new Date(x.cree_le).toLocaleDateString("fr-FR")+' · '+(x.n?"Abonnement n°"+x.n+" payé":"aucun paiement")+'</div><div class="row"><a href="tel:'+tel+'" style="color:var(--g);font-weight:800;text-decoration:none">📞 '+tel+'</a><a class="mini" href="https://wa.me/225'+tel+'" target="_blank" rel="noopener" style="text-decoration:none;color:var(--t)">WhatsApp</a></div><div class="row" style="flex-wrap:wrap"><button class="mini ok" '+da+' onclick="mbAct(this,\'offrir\')">🎁 Offrir des jours</button>'+(d>0?'<button class="mini" '+da+' onclick="mbAct(this,\'retirer\')">Retirer l’abonnement</button>':'')+'<button class="mini" style="color:#B91C1C" '+da+' onclick="mbAct(this,\'supprimer\')">Supprimer</button></div></div>'
+}
+function membresHtml(){
+  var q=($("mq")?$("mq").value:"").trim().toLowerCase(),tj=new Date().toISOString().slice(0,10);
+  var nouv=MB.filter(function(x){return x.cree_le&&x.cree_le.slice(0,10)===tj}).length,nvip=MB.filter(function(x){return x.n>=VIPMIN}).length;
+  var F=[["tous","Tous ("+MB.length+")"],["actifs","Actifs"],["expires","Expirés"],["vip","🏆 VIP ("+nvip+")"]];
+  var L=MB.filter(function(x){var d=jr(x),ok=MBF==="tous"||(MBF==="actifs"&&d>0)||(MBF==="expires"&&d<=0)||(MBF==="vip"&&x.n>=VIPMIN);return ok&&(!q||(String(x.nom)+" "+String(x.telephone)).toLowerCase().indexOf(q)>-1)});
+  var h='<div class="h2">👥 Membres <span>'+MB.length+'</span></div><div class="box"><p>Nouveaux inscrits aujourd’hui : <b>'+nouv+'</b> · VIP = '+VIPMIN+' abonnements payés ou plus</p><input id="mq" placeholder="Chercher un nom ou un numéro" oninput="MBN=20;render()"><div class="chips">'+F.map(function(f){return '<button class="chip'+(MBF===f[0]?" on":"")+'" onclick="MBF=\''+f[0]+'\';MBN=20;render()">'+f[1]+'</button>'}).join("")+'</div>'+(MBF==="vip"&&nvip?'<button class="wide org" onclick="offrirVip()">🎁 Offrir des jours à tous les VIP</button>':'')+'<button class="mini" style="margin-top:10px" onclick="exportCsv()">⬇️ Exporter la liste (CSV)</button></div>';
+  h+=L.slice(0,MBN).map(mbCard).join("")||'<div class="box"><p>Aucun membre pour ce filtre.</p></div>';
+  if(L.length>MBN)h+='<div style="padding:0 16px"><button class="wide gh" onclick="MBN+=20;render()">Voir plus ('+(L.length-MBN)+')</button></div>';
+  return h
+}
+async function mbAct(b,a){
+  var id=b.dataset.id,nom=b.dataset.n||"ce membre",r;
+  if(a==="offrir"){var j=parseInt(prompt("Combien de jours offrir à "+nom+" ?","3"),10);if(!j)return;r=await sb.rpc("admin_offrir_jours",{p_user:id,p_jours:j})}
+  else if(a==="retirer"){if(!confirm("Retirer l’abonnement de "+nom+" ?"))return;r=await sb.rpc("admin_retirer_abonnement",{p_user:id})}
+  else{if(!confirm("SUPPRIMER le compte de "+nom+" ? Ses paiements et messages seront supprimés aussi. Action définitive."))return;r=await sb.rpc("admin_supprimer_membre",{p_user:id})}
+  if(bad(r))return;await loadAdmin();render();toast("Fait ✅")
+}
+async function offrirVip(){
+  var j=parseInt(prompt("Combien de jours offrir à chaque VIP ?","3"),10);if(!j)return;
+  if(!confirm("Offrir "+j+" jour(s) à tous les membres VIP ?"))return;
+  var r=await sb.rpc("admin_offrir_vip",{p_jours:j,p_min:VIPMIN});if(bad(r))return;await loadAdmin();render();toast("🎁 "+(r.data||0)+" VIP récompensé(s)")
+}
+function exportCsv(){
+  var rows=[["Nom","Téléphone","Inscrit le","Abonnements payés","Fin d’abonnement"]].concat(MB.map(function(x){return [x.nom,x.telephone,(x.cree_le||"").slice(0,10),x.n,x.abonnement_fin?x.abonnement_fin.slice(0,10):""]}));
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(";")}).join("\n");
+  var a=document.createElement("a");a.href="data:text/csv;charset=utf-8,\uFEFF"+encodeURIComponent(csv);a.download="membres.csv";document.body.appendChild(a);a.click();a.remove()
+}
+async function loadStats(){try{var r=await sb.from("stats_jour").select("*").order("jour",{ascending:false}).limit(7);STJ=r.data||[]}catch(e){}}
+function statsLine(){var t=new Date().toISOString().slice(0,10),x=STJ.filter(function(q){return q.jour===t})[0];return x&&x.publiees>0?'<div class="box ann"><p>📦 '+x.publiees+' offre'+(x.publiees>1?'s':'')+' publiée'+(x.publiees>1?'s':'')+' aujourd’hui'+(x.prises?' · '+x.prises+' colis pris':'')+'</p></div>':'<div class="box ann"><p>📦 Les offres du jour arrivent bientôt.</p></div>'}
 async function nettoyer(){try{await sb.from("offres").delete().lt("cree_le",new Date(Date.now()-5*36e5).toISOString());await loadOffres()}catch(e){}}
 async function loadPush(){try{var r=await sb.from("push_abos").select("id",{count:"exact",head:true}).eq("user_id",me.id);PUSHN=r.count||0}catch(e){}}
 async function testNotif(){if(!("serviceWorker" in navigator)||!("Notification" in window)||Notification.permission!=="granted"){alert("Active d’abord les notifications.");return}try{var reg=await navigator.serviceWorker.ready;await reg.showNotification("🔔 Test LIVREUR 24/24",{body:"Si tu vois ceci, ton téléphone affiche bien les notifications.",icon:"icon-192%20(2).png",vibrate:[300,100,300]})}catch(e){alert("Erreur : "+e.message)}}
@@ -144,12 +196,13 @@ async function auth(){
 }
 async function start(){
   var s=(await sb.auth.getSession()).data.session;
+  await loadStats();
   if(!s){me=null;prof=null;render();return}
   me=s.user;await loadProfile();
   var af=false;try{af=!!sessionStorage.getItem("adm")}catch(e){}
   if(isAdmin()&&!af){await sb.auth.signOut();me=null;prof=null;tab="offres";render();return}
   var r=await sb.from("reglages").select("*").eq("id",1).single();if(r.data)R=r.data;
-  await Promise.all([loadOffres(),loadMsgs(),loadPubs(),isAdmin()?loadAdmin():0]);
+  await Promise.all([loadOffres(),loadMsgs(),loadPubs(),loadDiff(),loadPush(),isAdmin()?loadAdmin():0]);
   applyTheme();if(!isAdmin()&&days()<=0)tab="abo";
   subscribe();render();
 }
@@ -166,6 +219,10 @@ async function loadAdmin(){
   var c=await sb.from("profiles").select("*",{count:"exact",head:true}).gt("abonnement_fin",new Date().toISOString());
   ST={ins:b.count||0,act:c.count||0};
   var d=await sb.from("demandes_reset").select("*").eq("traite",false).order("cree_le");RS=d.data||[];
+  var m1=await sb.from("profiles").select("id,nom,telephone,abonnement_fin,cree_le").eq("role","livreur").order("cree_le",{ascending:false}).range(0,4999);
+  var m2=await sb.from("paiements").select("livreur_id").eq("statut","valide").range(0,19999);
+  var cnt={};(m2.data||[]).forEach(function(x){cnt[x.livreur_id]=(cnt[x.livreur_id]||0)+1});
+  MB=(m1.data||[]).map(function(x){x.n=cnt[x.id]||0;return x});
   var pv=await sb.from("paiements").select("montant,valide_le,cree_le").eq("statut","valide").limit(5000);
   var dep=new Date(R.revenu_depuis||0).getTime();
   REV=(pv.data||[]).filter(function(x){return new Date(x.valide_le||x.cree_le).getTime()>dep}).reduce(function(t,x){return t+(x.montant||R.prix)},0);
@@ -195,15 +252,15 @@ function render(){
   var n=$("nav");n.style.display=me?"flex":"none";
   n.innerHTML=T.map(function(t){return '<button class="'+(t[0]===tab?"on":"")+'" onclick="go(\''+t[0]+'\')"><svg viewBox="0 0 24 24"><path d="'+t[2]+'"/></svg>'+t[1]+'</button>'}).join("");
 }
-async function go(t){tab=t;if(me){await loadProfile();if(t==="admin"){await loadAdmin();await loadMsgs()}if(t==="aide")await loadMsgs();if(t==="profil")await loadPush()}render();window.scrollTo(0,0)}
+async function go(t){tab=t;await loadStats();if(me){await loadProfile();await loadDiff();if(t==="admin"){await loadAdmin();await loadMsgs()}if(t==="aide")await loadMsgs();if(t==="profil")await loadPush()}render();window.scrollTo(0,0)}
 function authView(){
   if(FG)return forgotView();
   var t=ADM?"Espace Admin":REG?"Créer mon compte":"Connexion";
-  return hd(ADM?'Espace <b>Admin</b>':'LIVREUR <b>24/24</b>',ADM?"Réservé au propriétaire":"Les offres de colis, jour et nuit")+(ADM?'':'<div class="box ann"><p>1️⃣ Inscris-toi &nbsp; 2️⃣ Paie '+f(R.prix)+' &nbsp; 3️⃣ Reçois les offres en direct</p></div>')+'<div class="box"><h3>'+t+'</h3>'+(REG&&!ADM?'<input id="lnom" placeholder="Ton nom">':'')+'<input id="lid" '+(ADM?'type="email" placeholder="Email administrateur"':'type="tel" inputmode="numeric" placeholder="Ton numéro de téléphone"')+'><input id="lpw" type="password" placeholder="Mot de passe'+(ADM?'':' (6 caractères minimum)')+'"><div id="lm" style="color:#B91C1C;font-size:13px;margin-top:8px"></div><button class="wide" onclick="auth()">'+(ADM?"Entrer":REG?"Créer mon compte":"Me connecter")+'</button>'+(ADM?'<button class="wide gh" onclick="ADM=false;render()">Retour</button>':'<button class="wide gh" onclick="REG=!REG;render()">'+(REG?"J’ai déjà un compte":"Je n’ai pas de compte")+'</button>'+(REG?'':'<button class="rep" style="display:block;margin:14px auto 0" onclick="FG=true;render()">Mot de passe oublié ?</button>'))+'</div>'+'<p style="text-align:center;font-size:12px;color:var(--m);padding:18px">© '+ANNEE+' '+SOCIETE+' · '+EMAIL+'</p>'}
+  return hd(ADM?'Espace <b>Admin</b>':'LIVREUR <b>24/24</b>',ADM?"Réservé au propriétaire":"Les offres de colis, jour et nuit")+(ADM?'':'<div class="box ann"><p>1️⃣ Inscris-toi &nbsp; 2️⃣ Paie '+f(R.prix)+' &nbsp; 3️⃣ Reçois les offres en direct</p></div>'+statsLine())+'<div class="box"><h3>'+t+'</h3>'+(REG&&!ADM?'<input id="lnom" placeholder="Ton nom">':'')+'<input id="lid" '+(ADM?'type="email" placeholder="Email administrateur"':'type="tel" inputmode="numeric" placeholder="Ton numéro de téléphone"')+'><input id="lpw" type="password" placeholder="Mot de passe'+(ADM?'':' (6 caractères minimum)')+'"><div id="lm" style="color:#B91C1C;font-size:13px;margin-top:8px"></div><button class="wide" onclick="auth()">'+(ADM?"Entrer":REG?"Créer mon compte":"Me connecter")+'</button>'+(ADM?'<button class="wide gh" onclick="ADM=false;render()">Retour</button>':'<button class="wide gh" onclick="REG=!REG;render()">'+(REG?"J’ai déjà un compte":"Je n’ai pas de compte")+'</button>'+(REG?'':'<button class="rep" style="display:block;margin:14px auto 0" onclick="FG=true;render()">Mot de passe oublié ?</button>'))+'</div>'+'<p style="text-align:center;font-size:12px;color:var(--m);padding:18px">© '+ANNEE+' '+SOCIETE+' · '+EMAIL+'</p>'}
 function offresView(){
   var d=days(),h=hd('LIVREUR <b>24/24</b>',"Les offres de colis, en direct",'<div class="st">'+(isAdmin()?"🔐 Mode administrateur":d>0?"✓ Abonnement actif · "+d+" jour"+(d>1?"s":"")+" restant"+(d>1?"s":""):"Abonnement inactif")+'</div>');
   if(R.annonce)h+='<div class="box ann"><p>📢 '+esc(R.annonce)+'</p></div>';
-  h+=pubsHtml();
+  h+=diffBanner();h+=notifBanner();h+=pubsHtml();h+=statsLine();
   var nv=O.filter(function(o){return o.statut==="en_verification"}).length;
   if(isAdmin()&&nv)h+='<div class="box warn"><p>⚠ '+nv+' colis signalé(s) pris à vérifier.</p><button class="wide org" onclick="go(\'admin\')">Voir et vérifier</button></div>';
   if(!isAdmin()&&d<=0)return h+'<div class="box warn"><p>Pour voir les offres, active ton abonnement ('+f(R.prix)+' pour '+R.jours+' jours).</p><button class="wide org" onclick="go(\'abo\')">Je m’abonne</button></div>';
@@ -216,7 +273,7 @@ function offresView(){
 function aboView(){
   var d=days();
   return hd('LIVREUR <b>24/24</b>',"Abonnement",'<div class="st">'+(d>0?d+" jour"+(d>1?"s":"")+" restant"+(d>1?"s":""):"Abonnement inactif")+'</div>')+
-  '<div class="box"><h3>Paye '+f(R.prix)+' pour '+R.jours+' jours</h3><p>Choisis ton moyen de paiement. Paie avec le numéro de ton profil, c’est plus rapide à valider.</p>'+(R.lien_wave?'<a class="wide wave" href="'+esc(R.lien_wave)+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;color:#fff">1️⃣ Payer avec Wave</a>':'')+(R.lien_om?'<a class="wide om" href="'+esc(R.lien_om)+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;color:#fff">1️⃣ Payer avec Orange Money</a>':'')+'</div>'+
+  diffBanner()+notifBanner()+statsLine()+'<div class="box"><h3>Paye '+f(R.prix)+' pour '+R.jours+' jours</h3><p>Choisis ton moyen de paiement. Paie avec le numéro de ton profil, c’est plus rapide à valider.</p>'+(R.lien_wave?'<a class="wide wave" href="'+esc(R.lien_wave)+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;color:#fff">1️⃣ Payer avec Wave</a>':'')+(R.lien_om?'<a class="wide om" href="'+esc(R.lien_om)+'" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;color:#fff">1️⃣ Payer avec Orange Money</a>':'')+'</div>'+
   (PI?'<div class="box ann"><p>✅ '+esc(PI)+'</p></div>':'')+'<div class="box"><h3>2️⃣ Tu as payé ?</h3><p>Touche le bouton du moyen utilisé. L’administrateur verra ta demande et activera ton abonnement.</p><button class="wide" onclick="dejaPaye(\'Wave\')">J’ai payé avec Wave</button><button class="wide gh" onclick="dejaPaye(\'Orange Money\')">J’ai payé avec Orange Money</button><button class="rep" style="display:block;margin:14px auto 0" onclick="copierLien()">Le lien ne s’ouvre pas ? Copier le lien</button></div>'+
   '<div class="box"><h3>Comment ça marche</h3><ul style="padding-left:18px"><li>Tu paies comme sur une boutique.</li><li>La validation de ton abonnement peut prendre de <b>5 minutes à 1 heure</b>.</li><li>Dès que c’est validé, tu reçois les offres. Un souci ? Onglet Aide.</li></ul></div>';
 }
@@ -236,12 +293,16 @@ function adminView(){
   var h=hd('Espace <b>Admin</b>',"Réservé au propriétaire")+'<div class="stats"><div><b>'+ST.ins+'</b>inscrits</div><div><b>'+ST.act+'</b>abonnés actifs</div><div><b>'+String(REV).replace(/\B(?=(\d{3})+(?!\d))/g,"\u202F")+'</b>FCFA encaissés</div></div>';
   h+='<div class="h2">Paiements à valider <span>'+PAY.length+'</span></div>'+(PAY.map(function(x){var p=x.profiles||{};return '<div class="card"><div class="top"><span>A déclaré avoir payé ('+esc(x.moyen)+') · '+ago(x.cree_le)+'</span><span>'+esc(p.telephone)+'</span></div><div class="route" style="font-size:16px">'+esc(p.nom)+' · '+f(R.prix)+'</div><div class="row"><button class="mini ok" onclick="valider('+x.id+')">Valider (+'+R.jours+' jours)</button><button class="mini" style="color:#B91C1C" onclick="refuser('+x.id+')">Refuser</button></div></div>'}).join("")||'<div class="box"><p>Aucun paiement en attente.</p></div>');
   h+='<div style="padding:8px 18px;font-size:12px;color:var(--m)">Depuis le '+new Date(R.revenu_depuis||Date.now()).toLocaleString("fr-FR")+' <button class="mini" style="margin-left:6px" onclick="resetRev()">↺ Remettre à zéro</button></div>';
+  var tj=new Date().toISOString().slice(0,10),xt=STJ.filter(function(q){return q.jour===tj})[0]||{publiees:0,prises:0};
+  h+='<div class="box"><h3>📦 Aujourd’hui (remise à zéro à 00h)</h3><p><b>'+xt.publiees+'</b> offres publiées · <b>'+xt.prises+'</b> colis pris</p><details style="margin-top:8px;font-size:13px;color:var(--m)"><summary>Les 7 derniers jours</summary>'+STJ.map(function(q){return '<div style="padding:4px 0">'+q.jour+' : '+q.publiees+' publiées · '+q.prises+' pris</div>'}).join("")+'</details></div>';
+  h+=membresHtml();
   h+='<div class="h2">Mots de passe oubliés <span>'+RS.length+'</span></div>'+(RS.map(function(x){return '<div class="card"><div class="top"><span>'+ago(x.cree_le)+'</span><span>'+esc(x.telephone)+'</span></div><div class="route" style="font-size:16px">'+esc(x.nom||"Livreur")+'</div><div class="row"><button class="mini ok" data-t="'+esc(x.telephone)+'" data-n="'+esc(x.nom||"")+'" onclick="resetPwd(this)">Nouveau mot de passe</button><button class="mini" onclick="ignorerReset('+x.id+')">Ignorer</button></div></div>'}).join("")||'<div class="box"><p>Aucune demande.</p></div>');
   var SV=O.filter(function(o){return o.statut==="en_verification"});
   h+='<div class="h2">Colis signalés pris <span>'+SV.length+'</span></div>'+(SV.map(function(o){return '<div class="card"><div class="top"><span>'+ago(o.cree_le)+'</span><span class="badge v">En vérification</span></div><div class="route" style="font-size:16px">'+esc(o.depart)+' <i>→</i> '+esc(o.arrivee)+' · '+f(o.prix)+'</div><div class="row"><button class="mini" style="color:#B91C1C" onclick="suppr('+o.id+')">Supprimer l’offre</button><button class="mini ok" onclick="bascule('+o.id+',\'disponible\')">Garder disponible</button></div></div>'}).join("")||'<div class="box"><p>Aucun signalement.</p></div>');
   var C=convs(),cv=C.filter(function(c){return c.id===OPEN})[0];
   h+='<div class="h2">Messages <span>'+C.reduce(function(s,c){return s+c.n},0)+'</span></div>'+C.map(function(c){return '<div class="card" onclick="OPEN=\''+c.id+'\';render()" style="cursor:pointer"><div class="top"><b style="color:var(--t);font-size:14px">'+esc(c.nom)+'</b>'+(c.n?'<span class="badge" style="background:#FFE4E6;color:#E11D48">'+c.n+' nouveau'+(c.n>1?"x":"")+'</span>':'')+'</div><p style="font-size:13px;color:var(--m);margin-top:6px">'+esc(c.a[c.a.length-1].texte)+'</p></div>'}).join("");
   if(cv)h+='<div class="box"><h3>'+esc(cv.nom)+'</h3>'+bub(cv.a,"admin")+'<input id="rep" placeholder="Ta réponse…"><button class="wide org" onclick="sendA()">Répondre</button><button class="wide gh" onclick="OPEN=null;render()">Fermer</button></div>';
+  h+='<div class="box"><h3>📣 Envoyer un message</h3><p>Il part en notification sur les téléphones et reste affiché dans l’appli pendant 24 h.</p><div class="chips"><button class="chip" onclick="$(\'dtxt\').value=this.textContent">🌧️ Attention à la météo, roulez doucement</button><button class="chip" onclick="$(\'dtxt\').value=this.textContent">🙏 Merci pour votre confiance, bonne journée à tous</button><button class="chip" onclick="$(\'dtxt\').value=this.textContent">⚠️ Petit souci technique, nous réglons ça vite</button></div><textarea id="dtxt" rows="3" maxlength="300" placeholder="Ton message…"></textarea><select id="dcible" style="'+FS+'"><option value="actifs">Aux abonnés actifs</option><option value="tous">À tous les membres</option></select><button class="wide org" onclick="envoyerDiff()">Envoyer le message</button></div>';
   h+='<div class="box"><h3>Publier une offre</h3><textarea id="fbtxt" rows="4" placeholder="Colle ici le texte de l’annonce Facebook…"></textarea><button class="wide gh" onclick="remplir()">✨ Remplir automatiquement</button><input id="a1" placeholder="Départ (ex : Cocody)"><input id="a2" placeholder="Arrivée (ex : Bingerville)"><input id="a3" type="number" inputmode="numeric" placeholder="Prix (ex : 1500)"><input id="a4" type="tel" placeholder="Numéro du client"><button class="wide org" onclick="publier()">Publier à tous les livreurs</button></div>';
   h+='<div class="h2">Offres publiées (moins de 5 h)</div>'+O.filter(function(o){return actif(o)&&o.statut!=="pris"}).map(function(o){var p=o.statut==="pris";return '<div class="card"><div class="top"><span>'+ago(o.cree_le)+'</span><span class="badge'+(p?" p":"")+'">'+(p?"Pris":"Disponible")+'</span></div><div class="route" style="font-size:16px">'+esc(o.depart)+' <i>→</i> '+esc(o.arrivee)+' · '+f(o.prix)+'</div><div class="row"><button class="mini" onclick="bascule('+o.id+',\''+(p?"disponible":"pris")+'\')">'+(p?"Remettre disponible":"✅ Pris : retirer")+'</button><button class="mini" style="color:#B91C1C" onclick="suppr('+o.id+')">Supprimer</button></div></div>'}).join("");
   var EX=O.filter(function(o){return !actif(o)});
@@ -303,7 +364,7 @@ async function publier(){
   });
   ["a1","a2","a3","a4","fbtxt"].forEach(function(i){$(i).value=""});await loadOffres();render();
 }
-async function bascule(id,s){if(s==="pris"){var d=await sb.from("offres").delete().eq("id",id);if(bad(d))return;await loadOffres();render();toast("Offre retirée");return}
+async function bascule(id,s){if(s==="pris"){var d=await sb.rpc("retirer_offre_prise",{p_id:id});if(bad(d))return;await loadOffres();await loadStats();render();toast("Colis pris : offre retirée");return}
   var r=await sb.from("offres").update({statut:s}).eq("id",id);if(bad(r))return;await loadOffres();render()}
 async function suppr(id){if(!confirm("Supprimer cette offre ?"))return;var r=await sb.from("offres").delete().eq("id",id);if(bad(r))return;await loadOffres();render()}
 var BUSY=false;
