@@ -341,6 +341,7 @@ function parseAnn(t){
   if(m){r.n=m[1].replace(/\D/g,"");s=s.replace(m[0]," ")}
   var pm=s.match(/(\d[\d .]{2,8}\d)\s*(?:f\s?cfa|fcfa|f\b|cfa|frs?|francs?)/i)||s.match(/(?:prix|payer|paie|paiement|tarif|montant)\D{0,12}(\d[\d .]{2,8}\d)/i)||s.match(/\b(\d{3,5})\b/);
   if(pm){var v=parseInt(pm[1].replace(/\D/g,""),10);if(v>=300&&v<=200000)r.p=String(v)}
+  if(!r.p)r.p="1500";
   var n=norm2(s),f=[];
   COMM2.forEach(function(c){var i=n.indexOf(norm2(c));if(i>-1)f.push({c:c,i:i})});
   f.sort(function(x,y){return x.i-y.i});
@@ -362,8 +363,10 @@ function remplir(){
   toast(m.length?"À compléter : "+m.join(", "):"✅ Offre remplie. Vérifie, puis publie.");
 }
 async function publier(){
-  var g=function(i){return $(i).value.trim()},p=parseInt(g("a3"),10);
-  if(!g("a1")||!g("a2")||!p){alert("Remplis le départ, l’arrivée et le prix.");return}
+  var g=function(i){return $(i).value.trim()},p=parseInt(g("a3"),10)||1500;
+  if(!g("a4")){alert("Numéro de téléphone obligatoire : cette annonce ne sera pas publiée sans numéro.");return}
+  if(!g("a1")||!g("a2")){alert("Remplis le départ et l’arrivée.");return}
+  if(!g("a3"))toast("Prix absent : 1 500 FCFA négociable appliqué.");
   var r=await sb.from("offres").insert({depart:g("a1"),arrivee:g("a2"),prix:p,telephone_client:g("a4")}).select("id").single();if(bad(r))return;
   sb.functions.invoke("clever-handler",{body:{offre_id:r.data.id}}).then(async function(f){
     if(f.error){var m=f.error.message;try{var j=await f.error.context.json();m=j.error||JSON.stringify(j)}catch(x){}toast("Offre publiée. Notification non envoyée : "+m,9000)}
