@@ -335,9 +335,17 @@ async function saveProf(){var r=await sb.from("profiles").update({nom:$("pn").va
 async function tz(c){var z=((prof&&prof.zones)||[]).slice(),i=z.indexOf(c);i>-1?z.splice(i,1):z.push(c);var r=await sb.from("profiles").update({zones:z}).eq("id",me.id);if(bad(r))return;prof.zones=z;render()}
 async function signaler(id){if(!confirm("Confirmer : le colis a déjà été pris ?"))return;var r=await sb.rpc("signaler_pris",{p_offre:id});if(bad(r))return;await loadOffres();render();alert("Merci. L’administrateur va vérifier cette offre.")}
 var STOP=/^(besoin|livreurs?|urgent|urgence|svp|stp|de|du|des|depuis|à|a|au|aux|vers|pour|jusqu['’]?|appeler|appelez|contact|numéro|numero|tel|tél|prix|paiement|payer|fcfa|cfa|f|frs?|colis|course|un|une|le|la|les|et|merci|disponible|recherche|cherche|aller|livraison|livrer|départ|depart|arrivée|arrivee|moto|rapide|dispo|ici|sur)$/i;
-var COMM2=COMM.concat(["Riviera","Angré","Bassam","Songon","Dabou"]);
+var COMM2=COMM.concat(["Riviera","Angré","Bassam","Songon","Dabou","Niangon","Abatta","Gonzague"]);
 function norm2(x){return x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function cap(x){return x?x.charAt(0).toUpperCase()+x.slice(1):""}
+function locateRoute(t){
+  var n=norm2(t),a=[["Yopougon",/\\byop(?:ougon)?\\b/],["Niangon",/\\bniangon\\b/],["Cocody",/\\bcocody\\b/],["Abobo",/\\babobo\\b/],["Adjamé",/\\badjame\\b/],["Treichville",/\\btreichville\\b/],["Marcory",/\\bmarcory\\b/],["Koumassi",/\\bkoumassi\\b/],["Port-Bouët",/\\bport[ -]?bouet\\b/],["Bingerville",/\\bbingerville\\b/],["Anyama",/\\banyama\\b/],["Songon",/\\bsongon\\b/],["Plateau",/\\bplateau\\b/],["Attécoubé",/\\battecoube\\b/],["Bassam",/\\bbassam\\b/],["Riviera",/\\briviera\\b/],["Angré",/\\bangre\\b/],["Abatta",/\\babatta\\b/],["Gonzague",/\\bgonzague\\b/],["Dabou",/\\bdabou\\b/]];
+  var hits=a.map(function(x){var m=n.match(x[1]);return m?{name:x[0],index:m.index}:null}).filter(Boolean).sort(function(x,y){return x.index-y.index});
+  var here=n.match(/\\bici\\s+a\\s+(yop(?:ougon)?|niangon|cocody|abobo|adjame|treichville|marcory|koumassi|port[ -]?bouet|bingerville|anyama|songon|plateau|bassam|riviera|angre|abatta|gonzague|dabou)\\b/);
+  if(here&&hits.length>=2){var key=here[1],origin=a.find(function(x){return x[1].test(key)});var dest=hits.find(function(x){return !origin||x.name!==origin[0]});if(origin&&dest)return {d:origin[0],a:dest.name};}
+  if(hits.length>=2)return {d:hits[0].name,a:hits[1].name};
+  return {d:"",a:""};
+}
 function parseAnn(t){
   var r={d:"",a:"",p:"",n:""},s=t.replace(/[\u200B-\u200D\uFEFF]/g,"").replace(/\s+/g," ");
   var m=s.match(/(?:\+?225[ .-]?)?(0[1-9](?:[ .-]?\d{2}){4})/);
@@ -348,6 +356,7 @@ function parseAnn(t){
   var n=norm2(s),f=[];
   COMM2.forEach(function(c){var i=n.indexOf(norm2(c));if(i>-1)f.push({c:c,i:i})});
   f.sort(function(x,y){return x.i-y.i});
+  var route=locateRoute(s);if(route.d&&route.a){r.d=route.d;r.a=route.a;return r}
   if(f.length>=2){r.d=f[0].c;r.a=f[1].c;return r}
   var w=function(x){return x.split(" ").filter(Boolean)};
   var m2=s.match(/^(.*?)(?:→|->|=>|➡️|➡|\bvers\b|\bpour\b|\bdestination\b|\bjusqu['’]?\s?[àa]\b)(.*)$/i);
@@ -361,16 +370,15 @@ function parseAnn(t){
 }
 function remplir(){
   var t=$("fbtxt").value.trim();if(!t){alert("Colle d’abord le texte de l’annonce.");return}
-  var r=parseAnn(t);$("a1").value=r.d;$("a2").value=r.a;$("a3").value=r.p;$("a4").value=r.n;
+  var r=parseAnn(t);if(r.n){if(!r.d)r.d="À préciser";if(!r.a)r.a="À préciser"}$("a1").value=r.d;$("a2").value=r.a;$("a3").value=r.p;$("a4").value=r.n;
   var m=[];if(!r.d)m.push("le départ");if(!r.a)m.push("l’arrivée");if(!r.p)m.push("le prix");if(!r.n)m.push("le numéro");
   toast(m.length?"À compléter : "+m.join(", "):"✅ Offre remplie. Vérifie, puis publie.");
 }
 async function publier(){
-  var g=function(i){return $(i).value.trim()},p=parseInt(g("a3"),10)||1500;
+  var g=function(i){return $(i).value.trim()},p=parseInt(g("a3"),10)||1500,d=g("a1")||"À préciser",a=g("a2")||"À préciser";
   if(!g("a4")){alert("Numéro de téléphone obligatoire : cette annonce ne sera pas publiée sans numéro.");return}
-  if(!g("a1")||!g("a2")){alert("Remplis le départ et l’arrivée.");return}
   if(!g("a3"))toast("Prix absent : 1 500 FCFA négociable appliqué.");
-  var r=await sb.from("offres").insert({depart:g("a1"),arrivee:g("a2"),prix:p,telephone_client:g("a4")}).select("id").single();if(bad(r))return;
+  var r=await sb.from("offres").insert({depart:d,arrivee:a,prix:p,telephone_client:g("a4")}).select("id").single();if(bad(r))return;
   sb.functions.invoke("clever-handler",{body:{offre_id:r.data.id}}).then(async function(f){
     if(f.error){var m=f.error.message;try{var j=await f.error.context.json();m=j.error||JSON.stringify(j)}catch(x){}toast("Offre publiée. Notification non envoyée : "+m,9000)}
     else{var d=f.data||{};toast("Offre publiée · "+(d.cibles||0)+" appareil(s) ciblé(s), "+(d.envoyes||0)+" envoyé(s), "+(d.echecs||0)+" échec(s)",9000)}
