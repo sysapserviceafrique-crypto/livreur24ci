@@ -339,41 +339,36 @@ var COMM2=COMM.concat(["Riviera","Angré","Bassam","Songon","Dabou","Niangon","A
 function norm2(x){return x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function cap(x){return x?x.charAt(0).toUpperCase()+x.slice(1):""}
 function locateRoute(t){
-  var n=norm2(t),a=[["Yopougon",/\\byop(?:ougon)?\\b/],["Niangon",/\\bniangon\\b/],["Cocody",/\\bcocody\\b/],["Abobo",/\\babobo\\b/],["Adjamé",/\\badjame\\b/],["Treichville",/\\btreichville\\b/],["Marcory",/\\bmarcory\\b/],["Koumassi",/\\bkoumassi\\b/],["Port-Bouët",/\\bport[ -]?bouet\\b/],["Bingerville",/\\bbingerville\\b/],["Anyama",/\\banyama\\b/],["Songon",/\\bsongon\\b/],["Plateau",/\\bplateau\\b/],["Attécoubé",/\\battecoube\\b/],["Bassam",/\\bbassam\\b/],["Riviera",/\\briviera\\b/],["Angré",/\\bangre\\b/],["Abatta",/\\babatta\\b/],["Gonzague",/\\bgonzague\\b/],["Dabou",/\\bdabou\\b/]];
-  var hits=a.map(function(x){var m=n.match(x[1]);return m?{name:x[0],index:m.index}:null}).filter(Boolean).sort(function(x,y){return x.index-y.index});
-  var here=n.match(/\\bici\\s+a\\s+(yop(?:ougon)?|niangon|cocody|abobo|adjame|treichville|marcory|koumassi|port[ -]?bouet|bingerville|anyama|songon|plateau|bassam|riviera|angre|abatta|gonzague|dabou)\\b/);
-  if(here&&hits.length>=2){var key=here[1],origin=a.find(function(x){return x[1].test(key)});var dest=hits.find(function(x){return !origin||x.name!==origin[0]});if(origin&&dest)return {d:origin[0],a:dest.name};}
-  if(hits.length>=2)return {d:hits[0].name,a:hits[1].name};
-  return {d:"",a:""};
-}
+   var n=norm2(t),a=[["Yopougon",/\byop(?:ougon)?\b/],["Niangon",/\bniangon\b/],["Cocody",/\bcocody\b/],["Abobo",/\babobo\b/],["Adjamé",/\badjame\b/],["Treichville",/\btreichville\b/],["Marcory",/\bmarcory\b/],["Koumassi",/\bkoumassi\b/],["Port-Bouët",/\bport[ -]?bouet\b/],["Bingerville",/\bbingerville\b/],["Anyama",/\banyama\b/],["Songon",/\bsongon\b/],["Plateau",/\bplateau\b/],["Attécoubé",/\battecoube\b/],["Bassam",/\bbassam\b/],["Riviera",/\briviera\b/],["Angré",/\bangre\b/],["Abatta",/\babatta\b/],["Gonzague",/\bgonzague\b/],["Dabou",/\bdabou\b/]];
+   var hits=a.map(function(x){var m=n.match(x[1]);return m?{name:x[0],index:m.index,end:m.index+m[0].length}:null}).filter(Boolean).sort(function(x,y){return x.index-y.index});
+   if(hits.length<2)return {d:"",a:""};
+   var first=hits[0],second=hits.find(function(x){return x.name!==first.name&&x.index>first.end});
+   if(!second)return {d:"",a:""};
+   var between=n.slice(first.end,second.index);
+   if(!/(?:\ba\b|\bpour\b|\bvers\b|\bjusqu['’]?a\b|->|=>|➡)/i.test(between))return {d:"",a:""};
+   return {d:first.name,a:second.name};
+ }
 function parseAnn(t){
-  var r={d:"",a:"",p:"",n:""},s=t.replace(/[\u200B-\u200D\uFEFF]/g,"").replace(/\s+/g," ");
-  var m=s.match(/(?:\+?225[ .-]?)?(0[1-9](?:[ .-]?\d{2}){4})/);
-  if(m){r.n=m[1].replace(/\D/g,"");s=s.replace(m[0]," ")}
-  var pm=s.match(/(\d[\d .]{2,8}\d)\s*(?:f\s?cfa|fcfa|f\b|cfa|frs?|francs?)/i)||s.match(/(?:prix|payer|paie|paiement|tarif|montant)\D{0,12}(\d[\d .]{2,8}\d)/i)||s.match(/\b(\d{3,5})\b/);
-  if(pm){var v=parseInt(pm[1].replace(/\D/g,""),10);if(v>=300&&v<=200000)r.p=String(v)}
-  if(!r.p)r.p="1500";
-  var n=norm2(s),f=[];
-  COMM2.forEach(function(c){var i=n.indexOf(norm2(c));if(i>-1)f.push({c:c,i:i})});
-  f.sort(function(x,y){return x.i-y.i});
-  var route=locateRoute(s);if(route.d&&route.a){r.d=route.d;r.a=route.a;return r}
-  if(f.length>=2){r.d=f[0].c;r.a=f[1].c;return r}
-  var w=function(x){return x.split(" ").filter(Boolean)};
-  var m2=s.match(/^(.*?)(?:→|->|=>|➡️|➡|\bvers\b|\bpour\b|\bdestination\b|\bjusqu['’]?\s?[àa]\b)(.*)$/i);
-  if(m2){
-    var L=w(m2[1].replace(/[^A-Za-zÀ-ÿ' -]/g," ")).filter(function(x){return !STOP.test(x)}),R=[];
-    w(m2[2].replace(/[^A-Za-zÀ-ÿ' -]/g," ")).some(function(x){if(STOP.test(x))return R.length>0;R.push(x);return R.length>=3});
-    if(L.length)r.d=cap(L.slice(-3).join(" "));if(R.length)r.a=cap(R.join(" "));
-  }
-  if(!r.d&&f.length===1)r.d=f[0].c;
-  return r;
-}
+   var raw=String(t||""),s=raw.replace(/[\u200B-\u200D\uFEFF]/g,"").replace(/\s+/g," ").trim();
+   var n=norm2(s);
+   var reject=/\b(?:moto|motocyclette|vente|vends|vendu|produit|produits|bazin|promotion|promo|location|telephone|smartphone|ordinateur|meuble)\b/i.test(n);
+   var ask=/(?:\b(?:besoin|cherche|recherche|urgent|svp|stp|qui peut|quelqu'un)\b[\s\S]{0,110}\b(?:livreur|coursier|livraison|livrer|colis|paquet)\b|\b(?:colis|paquet)\b[\s\S]{0,70}\b(?:a envoyer|a livrer|a recuperer|a deposer)\b|\b(?:livrer|envoyer)\b[\s\S]{0,50}\b(?:colis|paquet)\b)/i.test(n);
+   var tel=(s.match(/(?:\+?225[ .-]?)?(0[1-9](?:[ .-]?\d{2}){4})/)||[])[0]||"";
+   var phone=tel.replace(/\D/g,"");
+   var withoutPhone=tel?s.replace(tel," "):s;
+   var route=locateRoute(withoutPhone);
+   var priceMatch=withoutPhone.match(/\b(\d{3,6})\s*(?:f\s?cfa|fcfa|cfa|frs?|francs?)\b/i)||withoutPhone.match(/(?:prix|tarif|payer|paie)\D{0,12}(\d{3,6})\b/i);
+   var price=priceMatch?parseInt(priceMatch[1].replace(/\D/g,""),10):1500;
+   var valid=!!(ask&&!reject&&phone&&route.d&&route.a&&price>=300&&price<=200000);
+   return {d:valid?route.d:"",a:valid?route.a:"",p:String(valid?price:1500),n:phone,valid:valid};
+ }
 function remplir(){
-  var t=$("fbtxt").value.trim();if(!t){alert("Colle d’abord le texte de l’annonce.");return}
-  var r=parseAnn(t);if(r.n){if(!r.d)r.d="À préciser";if(!r.a)r.a="À préciser"}$("a1").value=r.d;$("a2").value=r.a;$("a3").value=r.p;$("a4").value=r.n;
-  var m=[];if(!r.d)m.push("le départ");if(!r.a)m.push("l’arrivée");if(!r.p)m.push("le prix");if(!r.n)m.push("le numéro");
-  toast(m.length?"À compléter : "+m.join(", "):"✅ Offre remplie. Vérifie, puis publie.");
-}
+   var t=$("fbtxt").value.trim();if(!t){alert("Colle d’abord le texte de l’annonce.");return}
+   var r=parseAnn(t);
+   if(!r.valid){alert("Publication refusée par le filtre : il faut une vraie demande de livraison, deux lieux, et un numéro de téléphone. Les annonces de vente, produits et motos sont ignorées.");return}
+   $("a1").value=r.d;$("a2").value=r.a;$("a3").value=r.p;$("a4").value=r.n;
+   toast("✅ Demande de livraison reconnue. Prix par défaut : 1 500 FCFA si absent. Vérifie avant publication.");
+ }
 async function publier(){
   var g=function(i){return $(i).value.trim()},p=parseInt(g("a3"),10)||1500,d=g("a1")||"À préciser",a=g("a2")||"À préciser";
   if(!g("a4")){alert("Numéro de téléphone obligatoire : cette annonce ne sera pas publiée sans numéro.");return}
