@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sysapserviceafrique-crypto.github.io/livreur24ci/sitemap.xml
