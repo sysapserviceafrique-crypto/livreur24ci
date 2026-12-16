@@ -4,8 +4,8 @@
 <meta name="theme-color" content="#0B6B3A">
 <title>LIVREUR 24/24</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="logo-lci.svg">
+<link rel="apple-touch-icon" href="logo-lci.svg">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LIVREUR 24/24">
@@ -122,7 +122,7 @@ async function loadStats(){try{var r=await sb.from("stats_jour").select("*").ord
 function statsLine(){var t=new Date().toISOString().slice(0,10),x=STJ.filter(function(q){return q.jour===t})[0];return x&&x.publiees>0?'<div class="box ann"><p>📦 '+x.publiees+' offre'+(x.publiees>1?'s':'')+' publiée'+(x.publiees>1?'s':'')+' aujourd’hui'+(x.prises?' · '+x.prises+' colis pris':'')+'</p></div>':'<div class="box ann"><p>📦 Les offres du jour arrivent bientôt.</p></div>'}
 async function nettoyer(){try{await sb.from("offres").delete().lt("cree_le",new Date(Date.now()-5*36e5).toISOString());await loadOffres()}catch(e){}}
 async function loadPush(){try{var r=await sb.from("push_abos").select("id",{count:"exact",head:true}).eq("user_id",me.id);PUSHN=r.count||0}catch(e){}}
-async function testNotif(){if(!("serviceWorker" in navigator)||!("Notification" in window)||Notification.permission!=="granted"){alert("Active d’abord les notifications.");return}try{var reg=await navigator.serviceWorker.ready;await reg.showNotification("🔔 Test LIVREUR 24/24",{body:"Si tu vois ceci, ton téléphone affiche bien les notifications.",icon:"icon-192%20(2).png",vibrate:[300,100,300]})}catch(e){alert("Erreur : "+e.message)}}
+async function testNotif(){if(!("serviceWorker" in navigator)||!("Notification" in window)||Notification.permission!=="granted"){alert("Active d’abord les notifications.");return}try{var reg=await navigator.serviceWorker.ready;await reg.showNotification("🔔 Test LIVREUR 24/24",{body:"Si tu vois ceci, ton téléphone affiche bien les notifications.",icon:"logo-lci.svg",vibrate:[300,100,300]})}catch(e){alert("Erreur : "+e.message)}}
 var CREATEUR="MR. SILEYMANE SY",SOCIETE="SY.SAP SERVICE",EMAIL="sysapserviceafrique@gmail.com",TEL="",VERSION="1.0",ANNEE="2026";
 function normTel(x){var d=String(x).replace(/\D/g,"");if(d.length===13&&d.indexOf("225")===0)d=d.slice(3);return d}
 function LOGO(){return (typeof R!=="undefined"&&R.logo)||DEF_LOGO}
