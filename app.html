@@ -125,7 +125,7 @@ async function loadPush(){try{var r=await sb.from("push_abos").select("id",{coun
 async function testNotif(){if(!("serviceWorker" in navigator)||!("Notification" in window)||Notification.permission!=="granted"){alert("Active d’abord les notifications.");return}try{var reg=await navigator.serviceWorker.ready;await reg.showNotification("🔔 Test LIVREUR 24/24",{body:"Si tu vois ceci, ton téléphone affiche bien les notifications.",icon:"logo-lci.svg",vibrate:[300,100,300]})}catch(e){alert("Erreur : "+e.message)}}
 var CREATEUR="MR. SILEYMANE SY",SOCIETE="SY.SAP SERVICE",EMAIL="sysapserviceafrique@gmail.com",TEL="",VERSION="1.0",ANNEE="2026";
 function normTel(x){var d=String(x).replace(/\D/g,"");if(d.length===13&&d.indexOf("225")===0)d=d.slice(3);return d}
-function LOGO(){return (typeof R!=="undefined"&&R.logo)||DEF_LOGO}
+function LOGO(){return DEF_LOGO}
 function actif(o){return Date.now()-new Date(o.cree_le)<5*36e5}
 function nouv(o){return Date.now()-new Date(o.cree_le)<18e5}
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DIP=e;if(me)render()});
