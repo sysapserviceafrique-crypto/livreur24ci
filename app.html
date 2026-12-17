@@ -60,20 +60,28 @@ input,textarea{width:100%;border:1px solid var(--line);background:var(--bg);bord
 .hd{position:relative;overflow:hidden}.hd::after{content:"";position:absolute;right:-30px;bottom:-40px;width:200px;height:200px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22170%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2230%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%22880%20188%22%20transform%3D%22rotate%28-70%20256%20256%29%22%2F%3E%3Ctext%20x%3D%22256%22%20y%3D%22308%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%20Black%2CArial%2Csans-serif%22%20font-weight%3D%22900%22%20font-size%3D%22170%22%20fill%3D%22%23fff%22%3E24%3C%2Ftext%3E%3C%2Fsvg%3E") no-repeat center/contain;opacity:.09;pointer-events:none}.hd>*{position:relative;z-index:1}
 .atabs{display:flex;gap:8px;padding:12px 16px 4px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:5;background:var(--bg)}.atabs::-webkit-scrollbar{display:none}.atabs button{border:1px solid var(--line);background:#fff;color:var(--t);border-radius:99px;padding:10px 14px;font-size:13px;font-weight:700;white-space:nowrap}.atabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
 
-#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:28px 24px;background:radial-gradient(circle at 50% 22%,#16834c 0,#0b6b3a 48%,#06351f 100%);color:#fff;text-align:center;transition:opacity .22s ease,visibility .22s ease}
+#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:28px 24px;background:radial-gradient(ellipse at 50% 18%,#167c49 0,#0b5733 42%,#052b1a 100%);color:#fff;text-align:center;overflow:hidden;transition:opacity .35s ease,visibility .35s ease}
+#splash:before,#splash:after{content:"";position:absolute;border:1px solid #ffffff12;border-radius:50%;width:340px;height:340px;pointer-events:none}
+#splash:before{transform:translate(42%,-48%)}#splash:after{transform:translate(-48%,55%);width:430px;height:430px}
 #splash.off{opacity:0;visibility:hidden;pointer-events:none}
-.sp-inner{width:100%;max-width:340px;animation:spIn .35s ease both}
-.sp-logo{width:94px;height:94px;object-fit:contain;border-radius:24px;background:#fff;padding:5px;box-shadow:0 12px 32px rgba(0,0,0,.2);margin:0 auto 20px}
-.sp-title{font-size:29px;line-height:1.08;font-weight:900;letter-spacing:-.8px}.sp-title b{color:#ff9a28}
-.sp-sub{font-size:14px;opacity:.9;margin-top:9px}
-.sp-steps{display:flex;gap:7px;margin:30px auto 24px;justify-content:center}
-.sp-step{flex:1;max-width:108px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);border-radius:13px;padding:12px 5px;font-size:11px;font-weight:700;line-height:1.35}
-.sp-step strong{display:block;color:#ffad43;font-size:19px;margin-bottom:4px}
-.sp-load{height:4px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden;max-width:180px;margin:0 auto}.sp-load i{display:block;height:100%;width:35%;background:#ff9a28;border-radius:9px;animation:spBar 1.15s ease-in-out infinite}
-.sp-foot{font-size:11px;opacity:.68;margin-top:18px;letter-spacing:.5px}
-@keyframes spIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}@keyframes spBar{from{transform:translateX(-110%)}to{transform:translateX(390%)}}
+.sp-inner{position:relative;z-index:1;width:100%;max-width:340px;animation:spIn .5s cubic-bezier(.2,.8,.2,1) both}
+.sp-logo{width:100px;height:100px;object-fit:contain;border-radius:27px;background:#fff;padding:5px;box-shadow:0 16px 42px #001b0e55;margin:0 auto 22px}
+.sp-title{font-size:30px;line-height:1.08;font-weight:900;letter-spacing:-1px}.sp-title b{color:#ff9a28}
+.sp-sub{font-size:14px;color:#d7eee0;margin-top:10px}
+.sp-route{height:74px;max-width:260px;margin:30px auto 24px;position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 15px}
+.sp-route:before{content:"";position:absolute;left:29px;right:29px;top:36px;border-top:2px dashed #ffffff70}
+.sp-pin{position:relative;z-index:1;width:13px;height:13px;border:3px solid #ffc078;background:#0b5733;border-radius:50%;box-shadow:0 0 0 5px #ffffff12}
+.sp-box{position:absolute;z-index:2;left:calc(50% - 17px);top:17px;width:34px;height:34px;border-radius:11px;background:#ff922b;display:grid;place-items:center;box-shadow:0 6px 18px #001b0e55;animation:spMove 1.6s ease-in-out infinite alternate}
+.sp-box svg{width:21px;height:21px;fill:none;stroke:#173b27;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.sp-status{font-size:12px;font-weight:700;letter-spacing:.25px;color:#f1f8f3;margin-bottom:12px}
+.sp-load{height:5px;background:#ffffff25;border-radius:9px;overflow:hidden;max-width:220px;margin:0 auto}
+.sp-load i{display:block;height:100%;width:38%;background:linear-gradient(90deg,#ff9a28,#ffd18e);border-radius:9px;animation:spBar 1.35s ease-in-out infinite}
+.sp-foot{font-size:10px;color:#c4dfce;margin-top:22px;letter-spacing:1.3px;font-weight:700}
+@keyframes spIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes spBar{from{transform:translateX(-110%)}to{transform:translateX(390%)}}
+@keyframes spMove{from{transform:translateX(-43px)}to{transform:translateX(43px)}}
 </style></head><body>
-<div id="splash" aria-label="Ouverture de LIVREUR 24/24 CI"><div class="sp-inner"><img class="sp-logo" src="logo-lci.svg" alt="Logo LIVREUR 24/24 CI"><div class="sp-title">LIVREUR <b>24/24</b></div><div class="sp-sub">Les offres de colis, jour et nuit</div><div class="sp-steps"><div class="sp-step"><strong>01</strong>Inscris-toi</div><div class="sp-step"><strong>02</strong>Active ton accès</div><div class="sp-step"><strong>03</strong>Reçois les offres</div></div><div class="sp-load"><i></i></div><div class="sp-foot">SY.SAP SERVICE · CÔTE D’IVOIRE</div></div></div>
+<div id="splash" aria-label="Ouverture de LIVREUR 24/24 CI"><div class="sp-inner"><img class="sp-logo" src="logo-lci.svg" alt="Logo LIVREUR 24/24 CI"><div class="sp-title">LIVREUR <b>24/24 CI</b></div><div class="sp-sub">Les offres de colis, jour et nuit</div><div class="sp-route"><span class="sp-pin"></span><div class="sp-box"><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9M8 5l9 5"/></svg></div><span class="sp-pin"></span></div><div class="sp-status">Préparation de votre espace…</div><div class="sp-load"><i></i></div><div class="sp-foot">SY.SAP SERVICE&nbsp;&nbsp;·&nbsp;&nbsp;CÔTE D’IVOIRE</div></div></div>
 <div class="toast" id="toast"></div>
 <div class="app"><div id="main"><p style="padding:48px 24px;text-align:center;color:#5D6A62;font-family:system-ui,sans-serif">Connexion en cours…</p></div><div class="nav" id="nav" style="display:none"></div></div>
 <script type="text/plain" id="app-code">
@@ -259,7 +267,7 @@ function subscribe(){
    .subscribe();
 }
 function render(){
-  var sp=document.getElementById("splash");if(sp)sp.classList.add("off");
+  if(window.__lciFinishSplash)window.__lciFinishSplash();
   applyTheme();
   var keep={},af=document.activeElement&&document.activeElement.id;
   document.querySelectorAll("input,textarea").forEach(function(e){if(e.id)keep[e.id]=e.value});
@@ -420,7 +428,7 @@ start();
 <script>
 (function(){
   var U=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js","https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"],i=0;
-  function show(t){var e=document.getElementById("main");if(e&&!e.getAttribute("data-ok"))e.innerHTML='<div style="padding:24px;font-family:system-ui,sans-serif"><h3 style="margin-bottom:8px">Oups, un problème est survenu</h3><p style="color:#B91C1C;font-size:13px;word-break:break-word">'+String(t).replace(/</g,"&lt;")+'</p><button onclick="location.reload()" style="margin-top:14px;padding:12px 18px;border:0;border-radius:12px;background:#0B6B3A;color:#fff;font-weight:700">Réessayer</button></div>'}
+  function show(t){if(window.__lciSplashError)window.__lciSplashError();var e=document.getElementById("main");if(e&&!e.getAttribute("data-ok"))e.innerHTML='<div style="padding:24px;font-family:system-ui,sans-serif"><h3 style="margin-bottom:8px">Oups, un problème est survenu</h3><p style="color:#B91C1C;font-size:13px;word-break:break-word">'+String(t).replace(/</g,"&lt;")+'</p><button onclick="location.reload()" style="margin-top:14px;padding:12px 18px;border:0;border-radius:12px;background:#0B6B3A;color:#fff;font-weight:700">Réessayer</button></div>'}
   window.onerror=function(m){show(m)};
   window.addEventListener("unhandledrejection",function(e){show((e.reason&&e.reason.message)||e.reason)});
   function run(){try{var s=document.createElement("script");s.textContent=document.getElementById("app-code").textContent;document.body.appendChild(s)}catch(e){show(e.message)}}
@@ -431,4 +439,14 @@ start();
   }
   load();
 })();
-</script><script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.classList.add("off")},1600);</script></body></html>
+</script><script>
+(function(){
+ var started=Date.now(),ready=false,closed=false,minTime=3200;
+ function closeWhenReady(){
+  if(closed||!ready||Date.now()-started<minTime)return;
+  closed=true;var s=document.getElementById("splash");if(s)s.classList.add("off");
+ }
+ window.__lciFinishSplash=function(){ready=true;setTimeout(closeWhenReady,Math.max(0,minTime-(Date.now()-started)));};
+ window.__lciSplashError=function(){ready=true;setTimeout(closeWhenReady,Math.max(0,minTime-(Date.now()-started)));};
+})();
+</script></body></html>
