@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LIVREUR 24/24 CI – Application de livraison en Côte d’Ivoire</title>
-<meta name="description" content="LIVREUR 24/24 CI aide les livreurs en Côte d’Ivoire à découvrir des offres de livraison et à contacter rapidement les clients. Découvrez l’application et son fonctionnement.">
+<meta name="description" content="LIVREUR 24/24 CI aide les livreurs en Côte d’Ivoire à découvrir des offres de livraison et permet à tous de commander gratuitement un livreur.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://sysapserviceafrique-crypto.github.io/livreur24ci/">
 <link rel="icon" href="logo-lci.svg" type="image/svg+xml">
@@ -13,30 +13,15 @@
 <meta property="og:locale" content="fr_CI">
 <meta property="og:site_name" content="LIVREUR 24/24 CI">
 <meta property="og:title" content="LIVREUR 24/24 CI – Trouve des offres de livraison">
-<meta property="og:description" content="Une application pensée pour aider les livreurs en Côte d’Ivoire à trouver des offres de colis et joindre les clients.">
+<meta property="og:description" content="Livreurs : trouvez des offres. Clients : commandez gratuitement un livreur.">
 <meta property="og:url" content="https://sysapserviceafrique-crypto.github.io/livreur24ci/">
 <meta property="og:image" content="https://sysapserviceafrique-crypto.github.io/livreur24ci/logo-lci.svg">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">
-{
-  "@context":"https://schema.org",
-  "@type":"WebSite",
-  "name":"LIVREUR 24/24 CI",
-  "alternateName":"L CI",
-  "url":"https://sysapserviceafrique-crypto.github.io/livreur24ci/"
-}
+{"@context":"https://schema.org","@type":"WebSite","name":"LIVREUR 24/24 CI","alternateName":"L CI","url":"https://sysapserviceafrique-crypto.github.io/livreur24ci/"}
 </script>
 <script type="application/ld+json">
-{
-  "@context":"https://schema.org",
-  "@type":"SoftwareApplication",
-  "name":"LIVREUR 24/24 CI",
-  "applicationCategory":"BusinessApplication",
-  "operatingSystem":"Android, iOS, Web",
-  "description":"Application web destinée aux livreurs en Côte d’Ivoire pour consulter des offres de livraison et contacter les clients.",
-  "url":"https://sysapserviceafrique-crypto.github.io/livreur24ci/",
-  "image":"https://sysapserviceafrique-crypto.github.io/livreur24ci/logo-lci.svg"
-}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"LIVREUR 24/24 CI","applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS, Web","description":"Application de livraison en Côte d’Ivoire : offres pour livreurs et commande gratuite de livreur pour tous.","url":"https://sysapserviceafrique-crypto.github.io/livreur24ci/","image":"https://sysapserviceafrique-crypto.github.io/livreur24ci/logo-lci.svg"}
 </script>
 <style>
 :root{color-scheme:dark;--green:#0b6b3a;--orange:#f58220;--ink:#071d13;--muted:#c8dfd1}
@@ -53,13 +38,20 @@ h1{font-size:clamp(38px,6vw,66px);line-height:1.03;letter-spacing:-2px;margin:15
 section{padding:58px 0}.sectionTitle{font-size:30px;margin:0 0 12px}.muted{color:var(--muted);line-height:1.7}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}.card{background:#0d2b1d;border:1px solid #ffffff17;border-radius:20px;padding:23px}.num{color:var(--orange);font-weight:900;font-size:13px;letter-spacing:1px}.card h3{margin:12px 0 8px}.card p{margin:0;color:var(--muted);line-height:1.65}
 .cta{background:linear-gradient(110deg,#0d6b3d,#084226);border:1px solid #ffffff20;border-radius:24px;padding:32px;display:flex;align-items:center;justify-content:space-between;gap:20px}
 footer{padding:28px 0;border-top:1px solid #ffffff20;color:#a9c8b5;font-size:13px}footer a{color:#fff}
-@media(max-width:720px){.hero{padding:48px 0}.heroGrid{grid-template-columns:1fr}.mark{display:none}.cards{grid-template-columns:1fr}.cta{align-items:flex-start;flex-direction:column}h1{letter-spacing:-1px}}
+
+.btn.commander{background:#fff;color:#07552f;border:3px solid var(--orange);font-size:17px;box-shadow:0 8px 24px #0005}
+.btn.commander strong{display:inline-block;background:var(--orange);color:#172016;border-radius:99px;padding:3px 9px;margin-left:7px;font-size:11px;vertical-align:middle}
+.customer{margin-top:24px;padding:22px;border:2px solid var(--orange);border-radius:20px;background:#ffffff0d}
+.customer p{color:var(--muted);line-height:1.6;margin:8px 0 15px}
+
+@media(max-width:720px){.hero{padding:48px 0}.heroGrid{grid-template-columns:1fr}.mark{display:none}.cards{grid-template-columns:1fr}.cta{align-items:flex-start;flex-direction:column}h1{letter-spacing:-1px}.actions{display:grid;grid-template-columns:1fr}.actions .btn{text-align:center}}
 </style>
 </head>
 <body>
 <header><div class="wrap nav"><div class="brand"><img src="logo-lci.svg" alt="Logo L CI"><div>LIVREUR <span>24/24 CI</span></div></div><div class="pill">Côte d’Ivoire</div></div></header>
 <main>
-<section class="hero"><div class="wrap heroGrid"><div><div class="eyebrow">La livraison connectée en Côte d’Ivoire</div><h1>Les offres de colis.<br><span>Plus simplement.</span></h1><p class="lead">LIVREUR 24/24 CI est une application conçue pour aider les livreurs à découvrir des offres de livraison, consulter les informations utiles et contacter rapidement les clients.</p><div class="actions"><a class="btn" href="installer.html">Découvrir et installer l’application</a><a class="btn secondary" href="app.html">Ouvrir l’application</a><a class="btn secondary" href="commander.html">Commander un livreur</a></div></div><div class="mark"><img src="logo-lci.svg" alt="Emblème LIVREUR 24/24 CI"></div></div></section>
+<section class="hero"><div class="wrap heroGrid"><div><div class="eyebrow">La livraison connectée en Côte d’Ivoire</div><h1>Les offres de colis.<br><span>Plus simplement.</span></h1><p class="lead">LIVREUR 24/24 CI aide les livreurs à trouver des offres de livraison. Vous avez un colis à envoyer ? Tout le monde peut commander un livreur gratuitement, directement depuis le site.</p><div class="actions"><a class="btn commander" href="commander.html">Commander un livreur <strong>GRATUIT</strong></a><a class="btn" href="installer.html">Découvrir et installer l’application</a><a class="btn secondary" href="app.html">Ouvrir l’application</a></div></div><div class="mark"><img src="logo-lci.svg" alt="Emblème LIVREUR 24/24 CI"></div></div></section>
+<section><div class="wrap"><div class="eyebrow">Pour tout le monde</div><div class="customer"><h2 class="sectionTitle">Besoin d’un livreur ? Commandez gratuitement.</h2><p>Particulier, commerçant ou entreprise : indiquez le lieu de récupération, la destination et le prix proposé. Votre demande est envoyée automatiquement aux livreurs, sans paiement et sans validation manuelle.</p><a class="btn commander" href="commander.html">COMMANDER UN LIVREUR · GRATUIT</a></div></div></section>
 <section><div class="wrap"><div class="eyebrow">Comment ça marche</div><h2 class="sectionTitle">Un parcours simple pour les livreurs</h2><p class="muted">Retrouve les informations de livraison au même endroit et prends contact avec le client lorsque tu es intéressé par une offre.</p><div class="cards"><article class="card"><div class="num">ÉTAPE 01</div><h3>Crée ton compte</h3><p>Inscris-toi avec ton numéro de téléphone pour accéder à l’espace livreur.</p></article><article class="card"><div class="num">ÉTAPE 02</div><h3>Consulte les offres</h3><p>Découvre les informations disponibles sur les colis et les trajets proposés.</p></article><article class="card"><div class="num">ÉTAPE 03</div><h3>Contacte le client</h3><p>Utilise les coordonnées affichées pour échanger directement au sujet de la livraison.</p></article></div></div></section>
 <section><div class="wrap"><div class="cta"><div><div class="eyebrow">LIVREUR 24/24 CI</div><h2 class="sectionTitle">Prêt à découvrir l’application ?</h2><p class="muted">Accède à la page officielle pour installer l’application sur ton téléphone.</p></div><a class="btn" href="installer.html">Accéder à l’installation</a></div></div></section>
 </main>
