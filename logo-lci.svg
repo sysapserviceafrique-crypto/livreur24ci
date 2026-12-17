@@ -1,26 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F58220"/><stop offset=".48" stop-color="#F7F7F2"/><stop offset="1" stop-color="#07833E"/></linearGradient>
- <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#159B50"/><stop offset="1" stop-color="#07552D"/></linearGradient>
+ <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FF9A1F"/><stop offset="1" stop-color="#F05A24"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0B8B43"/><stop offset="1" stop-color="#064A2B"/></linearGradient>
 </defs>
-<rect x="12" y="12" width="488" height="488" rx="112" fill="url(#bg)"/>
-<path d="M20 256h472" stroke="#fff" stroke-opacity=".28" stroke-width="3"/>
-<text x="256" y="103" text-anchor="middle" font-family="Arial,sans-serif" font-size="62" font-weight="900" letter-spacing="3" fill="#073D25">L CI</text>
-<path d="M160 388h192" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".8"/>
-<!-- courier -->
-<circle cx="251" cy="155" r="34" fill="#073D25"/>
-<path d="M222 149q7-42 48-35 24 6 27 31l-12 9h-62z" fill="#F58220" stroke="#073D25" stroke-width="9" stroke-linejoin="round"/>
-<path d="M239 193q-35 14-44 54l-16 70q-4 20 15 27l44 14 18-42-25-12 18-54 37 49 45-23-47-70q-17-23-45-13z" fill="url(#green)" stroke="#073D25" stroke-width="10" stroke-linejoin="round"/>
-<path d="M204 244l-55 48" fill="none" stroke="#073D25" stroke-width="18" stroke-linecap="round"/>
-<path d="M149 292l-9 12" fill="none" stroke="#F58220" stroke-width="18" stroke-linecap="round"/>
+<rect width="512" height="512" rx="88" fill="#fff"/>
+<path d="M0 100V88Q0 0 88 0h336q88 0 88 88v26Q384 8 176 39 68 55 0 100Z" fill="url(#orange)"/>
+<path d="M0 420q130-86 280-70 143 15 232-91v165q0 88-88 88H88q-88 0-88-88Z" fill="url(#green)"/>
+<path d="M78 146Q205 26 424 92" fill="none" stroke="#0A7D3C" stroke-width="8" stroke-linecap="round"/>
+<text x="256" y="154" text-anchor="middle" font-family="Arial,sans-serif" font-size="88" font-weight="900" letter-spacing="-4" fill="#07552D">L CI</text>
+<path d="M94 250h100M72 282h110M106 314h74" fill="none" stroke="url(#orange)" stroke-width="13" stroke-linecap="round"/>
+<!-- streamlined courier -->
+<circle cx="270" cy="211" r="29" fill="#0A4F2D"/>
+<path d="M243 209q5-35 37-35 22 1 28 22l-17 9-48 4Z" fill="#F58220"/>
+<path d="M246 249q34-19 62 9l31 44-35 23-27-34-26 50-52-8 24-63q8-17 23-21Z" fill="url(#green)"/>
+<path d="M250 264l-49 25M282 316l-42 48M313 315l36 42" fill="none" stroke="#07552D" stroke-width="20" stroke-linecap="round"/>
+<path d="M219 375l-31 10M356 366l24 5" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
 <!-- parcel -->
-<path d="M111 269l65-28 64 30-65 31z" fill="#fff" stroke="#073D25" stroke-width="9" stroke-linejoin="round"/>
-<path d="M111 269v70l64 32v-69z" fill="#F5F5F0" stroke="#073D25" stroke-width="9" stroke-linejoin="round"/>
-<path d="M175 302l65-31v69l-65 31z" fill="#fff" stroke="#073D25" stroke-width="9" stroke-linejoin="round"/>
-<path d="M175 242v60" stroke="#F58220" stroke-width="13"/>
-<!-- legs -->
-<path d="M226 347l-34 61q-8 15 7 23l43 0 26-56" fill="none" stroke="#073D25" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M277 345l33 55q10 15 27 8l24-16" fill="none" stroke="#073D25" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M182 431h59M337 411h42" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
-<text x="256" y="475" text-anchor="middle" font-family="Arial,sans-serif" font-size="38" font-weight="900" letter-spacing="5" fill="#073D25">24</text>
+<path d="M337 262l58-25 54 25-58 28Z" fill="#FFB13B"/>
+<path d="M337 262v63l54 27v-62Z" fill="#F58220"/>
+<path d="M391 290l58-28v63l-58 27Z" fill="#E95A24"/>
+<path d="M391 237v53" stroke="#fff" stroke-width="8"/>
+<path d="M337 262l54 28 58-28" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="5"/>
+<path d="M74 409q176-72 359-15" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+<rect x="158" y="414" width="196" height="70" rx="35" fill="url(#orange)"/>
+<text x="256" y="465" text-anchor="middle" font-family="Arial,sans-serif" font-size="51" font-weight="900" fill="#fff">24</text>
 </svg>
